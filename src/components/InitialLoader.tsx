@@ -276,12 +276,6 @@ export function InitialLoader() {
       const effectiveElapsed =
         effectBudget.preElapsedMs +
         ratio * (INITIAL_LOADER_PROGRESS_MS - effectBudget.preElapsedMs);
-      const fraction = computeProgressFraction(
-        effectiveElapsed,
-        INITIAL_LOADER_PROGRESS_MS
-      );
-      applyProgressToDom(fraction);
-
       const reachedLocalBudget = localElapsed >= effectBudget.progressDurationMs;
       const reachedGlobalBudget =
         !hasFiniteLoadStart ||
@@ -291,11 +285,17 @@ export function InitialLoader() {
         beginExit();
         return;
       }
+
+      const fraction = Math.min(
+        0.994,
+        computeProgressFraction(effectiveElapsed, INITIAL_LOADER_PROGRESS_MS)
+      );
+      applyProgressToDom(fraction);
       rafId = window.requestAnimationFrame(tick);
     };
 
     if (effectBudget.progressDurationMs <= 0) {
-      beginExit();
+      rafId = window.requestAnimationFrame(beginExit);
     } else {
       rafId = window.requestAnimationFrame(tick);
       exitTimer = window.setTimeout(
@@ -349,13 +349,17 @@ export function InitialLoader() {
         duration: isExiting ? exitSeconds : 0,
         ease: isReducedMotion ? "easeOut" : CURTAIN_EASE,
       }}
-      onAnimationComplete={() => {
-        if (phaseRef.current === "exiting") {
+      onAnimationComplete={(definition) => {
+        const def = definition as { y?: string; opacity?: number } | null | undefined;
+        const isExitDefinition = reducedMotionRef.current
+          ? def?.opacity === 0
+          : def?.y === "-100%";
+        if (phaseRef.current === "exiting" && isExitDefinition) {
           finalizeLoad();
         }
       }}
       className={cn(
-        "fixed inset-0 z-[100] h-[100dvh] w-full flex flex-col justify-between",
+        "fixed top-0 left-0 z-[100] h-[100dvh] w-[100vw] flex flex-col justify-between",
         "px-5 py-6 sm:px-10 sm:py-9 md:px-14 md:py-12 select-none overflow-hidden",
         "bg-[var(--ctl-paper)] text-[var(--ctl-text)]",
         "border-b border-[var(--ctl-ink)]/25",
@@ -391,7 +395,7 @@ export function InitialLoader() {
           <span
             ref={counterRef}
             data-testid="initial-loader-percent"
-            className="block font-serif italic font-normal text-[clamp(3.25rem,12vw,7.75rem)] leading-[0.86] tracking-[-0.04em] text-[var(--ctl-ink)] tabular-nums pr-1"
+            className="block font-serif italic font-normal text-[clamp(3.25rem,12vw,7.75rem)] leading-[0.86] tracking-[-0.04em] text-[var(--ctl-ink)] tabular-nums min-w-[3.5ch] text-right pr-1"
           >
             {isExiting ? "100" : initialCounterText}
           </span>

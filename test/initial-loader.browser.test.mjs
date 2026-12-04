@@ -34,6 +34,11 @@ describe("Swiss Kinetic Monolith 2.0s Loading Screen & Smooth Curtain Reveal - B
     assert.ok(fs.existsSync(path.join(distDir, "index.html")), "dist/public must be built before running browser E2E");
     server = http.createServer((req, res) => {
       const urlPath = (req.url || "/").split("?")[0];
+      if (urlPath === "/_vercel/insights/script.js") {
+        res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8" });
+        res.end("");
+        return;
+      }
       let filePath = path.join(distDir, urlPath === "/" ? "index.html" : urlPath);
 
       if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
@@ -326,8 +331,8 @@ describe("Swiss Kinetic Monolith 2.0s Loading Screen & Smooth Curtain Reveal - B
     assert.equal(timing.seenIntermediateCounter, true, "Counter must progress through intermediate digits before reaching 100");
     assert.equal(timing.counterAtExit, "100", `Counter must be 100 when exit begins, got ${timing.counterAtExit}`);
     assert.ok(
-      timing.counter100Ms !== null && timing.counter100Ms >= 1750 && timing.counter100Ms <= 2450,
-      `Counter should reach 100 near 2000ms, observed ${timing.counter100Ms}ms`
+      timing.counter100Ms !== null && timing.counter100Ms >= 2000 && timing.counter100Ms <= 2450,
+      `Counter must reach 100 at >=2000ms, observed ${timing.counter100Ms}ms`
     );
     assert.ok(
       timing.exitStartMs !== null && timing.exitStartMs >= 2000 && timing.exitStartMs <= 2500,
@@ -447,11 +452,13 @@ describe("Swiss Kinetic Monolith 2.0s Loading Screen & Smooth Curtain Reveal - B
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addInitScript(() => {
       const samples = [];
+      let seenMount = false;
       window.__LOADER_SAMPLES__ = samples;
       const probe = () => {
         const el = document.querySelector('[data-testid="initial-loader"]');
         const start = typeof window.__PROQUOMENT_LOAD_START__ === "number" ? window.__PROQUOMENT_LOAD_START__ : 0;
         if (el) {
+          seenMount = true;
           const rect = el.getBoundingClientRect();
           const style = getComputedStyle(el);
           const phase = el.getAttribute("data-phase");
@@ -464,15 +471,18 @@ describe("Swiss Kinetic Monolith 2.0s Loading Screen & Smooth Curtain Reveal - B
             y: Math.round(rect.y),
             opacity: Number(style.opacity),
           });
-        }
-        if (samples.length < 360) {
+          requestAnimationFrame(probe);
+        } else if (seenMount) {
+          if (window.__RM_DETACH_MS__ === undefined) {
+            window.__RM_DETACH_MS__ = performance.now() - start;
+          }
+        } else {
           requestAnimationFrame(probe);
         }
       };
       requestAnimationFrame(probe);
     });
 
-    const navStart = Date.now();
     await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
     const loader = page.locator('[data-testid="initial-loader"]');
     await loader.waitFor({ state: "visible", timeout: 3000 });
@@ -481,14 +491,23 @@ describe("Swiss Kinetic Monolith 2.0s Loading Screen & Smooth Curtain Reveal - B
     assert.equal(reducedAttr, "true");
 
     await loader.waitFor({ state: "detached", timeout: 5000 });
-    const totalMs = Date.now() - navStart;
-    assert.ok(totalMs >= 2450 && totalMs <= 3600, `Reduced motion must keep ~2620ms total, observed ${totalMs}ms`);
+    await page.waitForTimeout(60);
 
     const rmData = await page.evaluate(() => ({
       samples: window.__LOADER_SAMPLES__ || [],
       exitStartMs: window.__RM_EXIT_START_MS__ ?? null,
+      detachMs:
+        typeof window.__RM_DETACH_MS__ === "number"
+          ? window.__RM_DETACH_MS__
+          : typeof window.__PROQUOMENT_LOAD_START__ === "number"
+            ? performance.now() - window.__PROQUOMENT_LOAD_START__
+            : null,
     }));
     assert.ok(rmData.samples.length > 0, "Expected recorded animation frames");
+    assert.ok(
+      rmData.detachMs !== null && rmData.detachMs >= 2500 && rmData.detachMs <= 4200,
+      `Reduced motion must keep ~2620ms lifecycle from load start, observed ${rmData.detachMs}ms`
+    );
     assert.ok(rmData.exitStartMs !== null && rmData.exitStartMs >= 2000, `Reduced motion exit must begin at >=2000ms, observed ${rmData.exitStartMs}ms`);
     const nonZeroY = rmData.samples.filter((s) => s.y !== 0);
     assert.equal(nonZeroY.length, 0, `Reduced motion must not translate curtain vertically: ${JSON.stringify(nonZeroY.slice(0, 3))}`);
@@ -547,6 +566,78 @@ describe("Swiss Kinetic Monolith 2.0s Loading Screen & Smooth Curtain Reveal - B
     });
     assert.equal(targetInView, true, "Deep-link #product-engineering must scroll into view after loader dismiss");
     assert.equal(errors.length, 0, `Mobile/hash page errors: ${errors.join("; ")}`);
+
+    await page.close();
+  });
+
+  test("Pre-elapsed >= 2000ms on InitialLoader mount still executes full 620ms upward curtain reveal", async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    let delayedMainBundle = false;
+    await page.route("**/assets/*.js", async (route) => {
+      if (!delayedMainBundle) {
+        delayedMainBundle = true;
+        await new Promise((r) => setTimeout(r, 2150));
+      }
+      await route.continue();
+    });
+
+    await page.addInitScript(() => {
+      let seenLoader = false;
+      window.__PRE_ELAPSED_REPRO__ = {
+        minExitY: 0,
+        exitStartMs: null,
+        detachMs: null,
+        distinctExitY: new Set(),
+      };
+      const poll = () => {
+        const start = typeof window.__PROQUOMENT_LOAD_START__ === "number" ? window.__PROQUOMENT_LOAD_START__ : 0;
+        const rel = performance.now() - start;
+        const el = document.querySelector('[data-testid="initial-loader"]');
+        if (el) {
+          seenLoader = true;
+          const phase = el.getAttribute("data-phase");
+          const y = el.getBoundingClientRect().y;
+          if (phase === "exiting") {
+            if (window.__PRE_ELAPSED_REPRO__.exitStartMs === null) {
+              window.__PRE_ELAPSED_REPRO__.exitStartMs = rel;
+            }
+            window.__PRE_ELAPSED_REPRO__.distinctExitY.add(Math.round(y));
+            if (y < window.__PRE_ELAPSED_REPRO__.minExitY) {
+              window.__PRE_ELAPSED_REPRO__.minExitY = y;
+            }
+          }
+          requestAnimationFrame(poll);
+        } else if (seenLoader && window.__PRE_ELAPSED_REPRO__.detachMs === null) {
+          window.__PRE_ELAPSED_REPRO__.detachMs = rel;
+        } else if (!seenLoader) {
+          requestAnimationFrame(poll);
+        }
+      };
+      requestAnimationFrame(poll);
+    });
+
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-testid="initial-loader"]').waitFor({ state: "detached", timeout: 8000 });
+    await page.waitForTimeout(100);
+
+    const repro = await page.evaluate(() => ({
+      minExitY: window.__PRE_ELAPSED_REPRO__.minExitY,
+      exitStartMs: window.__PRE_ELAPSED_REPRO__.exitStartMs,
+      detachMs: window.__PRE_ELAPSED_REPRO__.detachMs,
+      distinctExitYCount: window.__PRE_ELAPSED_REPRO__.distinctExitY.size,
+    }));
+
+    assert.ok(repro.exitStartMs !== null && repro.exitStartMs >= 2000, `Expected exitStartMs >= 2000, got ${repro.exitStartMs}`);
+    assert.ok(
+      repro.detachMs !== null && repro.detachMs - repro.exitStartMs >= 450,
+      `Expected ~620ms upward curtain exit even when pre-elapsed >= 2000ms, got ${repro.detachMs - repro.exitStartMs}ms`
+    );
+    assert.ok(repro.minExitY < -300, `Expected upward curtain translation (minExitY < -300), got ${repro.minExitY}`);
+    assert.ok(repro.distinctExitYCount >= 3, `Expected multiple upward curtain frames, got ${repro.distinctExitYCount}`);
+    assert.equal(errors.length, 0, `Page errors: ${errors.join("; ")}`);
 
     await page.close();
   });

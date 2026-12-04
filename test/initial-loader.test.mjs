@@ -41,6 +41,7 @@ describe("Task 1 - Loader Timing Primitives, Prefetch, & LoadingContext", () => 
     assert.equal(mod.formatLoaderCounter(0), "00");
     assert.equal(mod.formatLoaderCounter(0.074), "07");
     assert.equal(mod.formatLoaderCounter(0.724), "72");
+    assert.equal(mod.formatLoaderCounter(0.998), "99");
     assert.equal(mod.formatLoaderCounter(1), "100");
     assert.equal(mod.formatLoaderCounter(1.5), "100");
 

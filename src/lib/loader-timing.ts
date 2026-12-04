@@ -28,7 +28,8 @@ export function computeProgressFraction(elapsedMs: number, durationMs: number): 
  * Formats a [0, 1] fraction into a padded tabular counter string ("00" to "100").
  */
 export function formatLoaderCounter(fraction: number): string {
-  const pct = Math.round(clamp(fraction, 0, 1) * 100);
+  const clamped = clamp(fraction, 0, 1);
+  const pct = clamped >= 1 ? 100 : Math.min(99, Math.round(clamped * 100));
   return String(pct).padStart(2, "0");
 }
 
