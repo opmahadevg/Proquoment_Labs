@@ -1,11 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { useLoading } from "@/context/LoadingContext";
 
 export function ScrollToTop() {
   const [location] = useLocation();
+  const { isLoading } = useLoading();
+  const isLoadingRef = useRef(isLoading);
+  isLoadingRef.current = isLoading;
 
   useEffect(() => {
-    // If there is an anchor hash in the URL, scroll to that element
+    if (isLoading) return undefined;
+
+    // If there is an anchor hash in the URL, scroll to that element once scroll lock is released
     if (window.location.hash) {
       const id = window.location.hash.replace(/^#/, "");
       const elem = document.getElementById(id);
@@ -32,10 +38,17 @@ export function ScrollToTop() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     return undefined;
-  }, [location]);
+  }, [location, isLoading]);
 
   useEffect(() => {
+    let activeInterval: ReturnType<typeof setInterval> | null = null;
+
     const handleHash = () => {
+      if (isLoadingRef.current) return;
+      if (activeInterval !== null) {
+        clearInterval(activeInterval);
+        activeInterval = null;
+      }
       if (window.location.hash) {
         const id = window.location.hash.replace(/^#/, "");
         const elem = document.getElementById(id);
@@ -43,14 +56,20 @@ export function ScrollToTop() {
           elem.scrollIntoView({ behavior: "smooth" });
         } else {
           let elapsed = 0;
-          const interval = setInterval(() => {
+          activeInterval = setInterval(() => {
             elapsed += 40;
             const target = document.getElementById(id);
             if (target) {
               target.scrollIntoView({ behavior: "smooth" });
-              clearInterval(interval);
+              if (activeInterval !== null) {
+                clearInterval(activeInterval);
+                activeInterval = null;
+              }
             } else if (elapsed >= 3000) {
-              clearInterval(interval);
+              if (activeInterval !== null) {
+                clearInterval(activeInterval);
+                activeInterval = null;
+              }
             }
           }, 40);
         }
@@ -63,6 +82,9 @@ export function ScrollToTop() {
     window.addEventListener("replaceState", handleHash);
 
     return () => {
+      if (activeInterval !== null) {
+        clearInterval(activeInterval);
+      }
       window.removeEventListener("hashchange", handleHash);
       window.removeEventListener("popstate", handleHash);
       window.removeEventListener("pushState", handleHash);

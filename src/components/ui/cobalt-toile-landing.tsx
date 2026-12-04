@@ -3017,7 +3017,7 @@ function Footer({
 
 /* ------------------------------------------------------------- component */
 
-export function CobaltToileLanding({
+function CobaltToileLandingBase({
   brand = "Hesper & Co.",
   monogram,
   logo,
@@ -3264,5 +3264,8 @@ export function CobaltToileLanding({
     </div>
   )
 }
+
+export const CobaltToileLanding = React.memo(CobaltToileLandingBase);
+CobaltToileLanding.displayName = "CobaltToileLanding";
 
 export default CobaltToileLanding;

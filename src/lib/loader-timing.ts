@@ -1,7 +1,7 @@
-export const INITIAL_LOADER_TOTAL_MS = 2000;
-export const INITIAL_LOADER_PROGRESS_MS = 1380;
+export const INITIAL_LOADER_TOTAL_MS = 2620;
+export const INITIAL_LOADER_PROGRESS_MS = 2000;
 export const INITIAL_LOADER_EXIT_MS = 620;
-export const MAX_PRE_ELAPSED_CLAMP_MS = 1380;
+export const MAX_PRE_ELAPSED_CLAMP_MS = 2000;
 export const MIN_PROGRESS_WINDOW_MS = 0;
 
 export interface InitialClockBudget {

@@ -20,30 +20,35 @@ type LoaderPhase = "loading" | "exiting";
 
 const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
 
-function MonolithLockup({
+const MonolithLockup = React.memo(function MonolithLockup({
   isGhost = false,
-  isReducedMotion,
-  sweepPercent,
+  isReducedMotion = false,
+  initialRemPct = "100.000",
+  sweepMaskRef,
+  sweepInnerRef,
 }: {
   isGhost?: boolean;
   isReducedMotion?: boolean;
-  sweepPercent?: string;
+  initialRemPct?: string;
+  sweepMaskRef?: React.Ref<HTMLDivElement>;
+  sweepInnerRef?: React.Ref<HTMLDivElement>;
 }) {
-  return (
+  const innerTransform = isReducedMotion
+    ? "translate3d(0%, 0, 0)"
+    : `translate3d(${initialRemPct}%, 0, 0)`;
+
+  const row = (
     <div
+      ref={isGhost ? undefined : sweepInnerRef}
       aria-hidden={isGhost ? "true" : undefined}
       style={
         isGhost
           ? undefined
-          : {
-              clipPath: isReducedMotion
-                ? "inset(0 0% 0 0)"
-                : `inset(0 ${sweepPercent ?? "0.00"}% 0 0)`,
-            }
+          : { transform: innerTransform, willChange: "transform" }
       }
       className={cn(
         "flex items-center gap-2.5 sm:gap-4 md:gap-5 whitespace-nowrap py-3",
-        isGhost ? "opacity-[0.18]" : "absolute inset-0"
+        isGhost && "opacity-[0.18]"
       )}
     >
       <img
@@ -54,7 +59,7 @@ function MonolithLockup({
         decoding="sync"
         fetchPriority={isGhost ? "auto" : "high"}
         data-testid={isGhost ? undefined : "initial-loader-logo"}
-        className="w-7 h-7 sm:w-11 sm:h-11 md:w-14 md:h-14 rounded-[8px] sm:rounded-[12px] md:rounded-[14px] object-contain shrink-0 shadow-[0_8px_22px_-8px_rgba(34,56,196,0.42)]"
+        className="w-7 h-7 sm:w-11 sm:h-11 md:w-14 md:h-14 rounded-[8px] sm:rounded-[12px] md:rounded-[14px] object-contain shrink-0"
       />
       <span
         data-testid={isGhost ? undefined : "initial-loader-wordmark"}
@@ -65,7 +70,25 @@ function MonolithLockup({
       </span>
     </div>
   );
-}
+
+  if (isGhost) {
+    return row;
+  }
+
+  const maskTransform = isReducedMotion
+    ? "translate3d(0%, 0, 0)"
+    : `translate3d(-${initialRemPct}%, 0, 0)`;
+
+  return (
+    <div
+      ref={sweepMaskRef}
+      style={{ transform: maskTransform, willChange: "transform" }}
+      className="absolute inset-0 overflow-hidden"
+    >
+      {row}
+    </div>
+  );
+});
 
 /**
  * Full-viewport 2.0s Swiss Kinetic Monolith loading curtain.
@@ -95,6 +118,8 @@ export function InitialLoader() {
   }, []);
 
   const isReducedMotion = Boolean(framerReducedMotion ?? prefersReducedFallback);
+  const reducedMotionRef = React.useRef<boolean>(isReducedMotion);
+  reducedMotionRef.current = isReducedMotion;
 
   const budget = React.useMemo(() => {
     const loadStart =
@@ -103,9 +128,24 @@ export function InitialLoader() {
     return getInitialClockBudget(loadStart, now);
   }, []);
 
-  const [progress, setProgress] = React.useState<number>(() =>
-    computeProgressFraction(budget.preElapsedMs, INITIAL_LOADER_PROGRESS_MS)
+  const initialFraction = React.useMemo(
+    () => computeProgressFraction(budget.preElapsedMs, INITIAL_LOADER_PROGRESS_MS),
+    [budget.preElapsedMs]
   );
+  const initialCounterText = React.useMemo(
+    () => formatLoaderCounter(initialFraction),
+    [initialFraction]
+  );
+  const initialRemPct = React.useMemo(
+    () => Math.max(0, (1 - initialFraction) * 100).toFixed(3),
+    [initialFraction]
+  );
+
+  const counterRef = React.useRef<HTMLSpanElement | null>(null);
+  const progressFillRef = React.useRef<HTMLDivElement | null>(null);
+  const sweepMaskRef = React.useRef<HTMLDivElement | null>(null);
+  const sweepInnerRef = React.useRef<HTMLDivElement | null>(null);
+
   const [phase, setPhase] = React.useState<LoaderPhase>("loading");
   const phaseRef = React.useRef<LoaderPhase>("loading");
   const completedRef = React.useRef<boolean>(false);
@@ -130,9 +170,9 @@ export function InitialLoader() {
     }
   }, [isLoading]);
 
-  // Lock root and body scroll while active; release as curtain starts lifting.
+  // Lock root and body scroll throughout both loading and exiting; release only when !isLoading.
   React.useEffect(() => {
-    if (!isLoading || phase === "exiting") {
+    if (!isLoading) {
       document.documentElement.removeAttribute("data-initial-loading");
       return undefined;
     }
@@ -143,7 +183,7 @@ export function InitialLoader() {
       document.documentElement.removeAttribute("data-initial-loading");
       document.body.style.overflow = prevOverflow;
     };
-  }, [isLoading, phase]);
+  }, [isLoading]);
 
   const finalizeLoad = React.useCallback(() => {
     if (completedRef.current) return;
@@ -151,24 +191,79 @@ export function InitialLoader() {
     completeInitialLoad();
   }, [completeInitialLoad]);
 
-  // Drive monotonic progress fill (0 -> 1.55s) and exit reveal (1.55s -> 2.00s).
+  // Drive monotonic progress fill across 2.0s via DOM refs, then lift single curtain.
   React.useEffect(() => {
     if (!isLoading) return undefined;
 
     let rafId = 0;
+    let exitTimer = 0;
+    let exitCompletionTimer = 0;
+    let safetyCompleteTimer = 0;
     let exitStarted = false;
+    let lastCounterText = initialCounterText;
+
     const mountTime = typeof performance !== "undefined" ? performance.now() : Date.now();
     const loadStart =
       typeof window !== "undefined" ? window.__PROQUOMENT_LOAD_START__ : undefined;
+    const hasFiniteLoadStart =
+      typeof loadStart === "number" && Number.isFinite(loadStart);
     const effectBudget = getInitialClockBudget(loadStart, mountTime);
+
+    const applyProgressToDom = (fraction: number) => {
+      const nextCounter = formatLoaderCounter(fraction);
+      if (counterRef.current && nextCounter !== lastCounterText) {
+        lastCounterText = nextCounter;
+        counterRef.current.textContent = nextCounter;
+      }
+      if (progressFillRef.current) {
+        progressFillRef.current.style.transform = `scaleX(${fraction.toFixed(4)})`;
+      }
+      if (reducedMotionRef.current) {
+        if (sweepMaskRef.current) {
+          sweepMaskRef.current.style.transform = "translate3d(0%, 0, 0)";
+        }
+        if (sweepInnerRef.current) {
+          sweepInnerRef.current.style.transform = "translate3d(0%, 0, 0)";
+        }
+      } else {
+        const remPct = Math.max(0, (1 - fraction) * 100).toFixed(3);
+        if (sweepMaskRef.current) {
+          sweepMaskRef.current.style.transform = `translate3d(-${remPct}%, 0, 0)`;
+        }
+        if (sweepInnerRef.current) {
+          sweepInnerRef.current.style.transform = `translate3d(${remPct}%, 0, 0)`;
+        }
+      }
+    };
 
     const beginExit = () => {
       if (exitStarted) return;
       exitStarted = true;
-      setProgress(1);
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(exitTimer);
+
+      if (counterRef.current) {
+        lastCounterText = "100";
+        counterRef.current.textContent = "100";
+      }
+      if (progressFillRef.current) {
+        progressFillRef.current.style.transform = "scaleX(1)";
+      }
+      if (sweepMaskRef.current) {
+        sweepMaskRef.current.style.transform = "translate3d(0%, 0, 0)";
+      }
+      if (sweepInnerRef.current) {
+        sweepInnerRef.current.style.transform = "translate3d(0%, 0, 0)";
+      }
+
       phaseRef.current = "exiting";
       setPhase("exiting");
       startReveal();
+
+      exitCompletionTimer = window.setTimeout(
+        finalizeLoad,
+        effectBudget.exitDurationMs + 200
+      );
     };
 
     const tick = (now: number) => {
@@ -185,8 +280,14 @@ export function InitialLoader() {
         effectiveElapsed,
         INITIAL_LOADER_PROGRESS_MS
       );
-      setProgress(fraction);
-      if (localElapsed >= effectBudget.progressDurationMs) {
+      applyProgressToDom(fraction);
+
+      const reachedLocalBudget = localElapsed >= effectBudget.progressDurationMs;
+      const reachedGlobalBudget =
+        !hasFiniteLoadStart ||
+        now - (loadStart as number) >= INITIAL_LOADER_PROGRESS_MS;
+
+      if (reachedLocalBudget && reachedGlobalBudget) {
         beginExit();
         return;
       }
@@ -197,27 +298,31 @@ export function InitialLoader() {
       beginExit();
     } else {
       rafId = window.requestAnimationFrame(tick);
+      exitTimer = window.setTimeout(
+        beginExit,
+        Math.ceil(effectBudget.progressDurationMs) + 4
+      );
     }
-    const exitTimer = window.setTimeout(beginExit, effectBudget.progressDurationMs);
-    const safetyCompleteTimer = window.setTimeout(
+
+    safetyCompleteTimer = window.setTimeout(
       finalizeLoad,
-      effectBudget.totalRemainingMs + 80
+      effectBudget.totalRemainingMs + 1500
     );
 
     return () => {
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(exitTimer);
+      window.clearTimeout(exitCompletionTimer);
       window.clearTimeout(safetyCompleteTimer);
     };
-  }, [isLoading, startReveal, finalizeLoad]);
+  }, [isLoading, initialCounterText, startReveal, finalizeLoad]);
 
   if (!isLoading) {
     return null;
   }
 
   const exitSeconds = budget.exitDurationMs / 1000;
-  const isExiting = phase === "exiting";
-  const sweepPercent = Math.max(0, (1 - progress) * 100).toFixed(2);
+  const isExiting = phase !== "loading";
   const riseDelay = (baseDelayMs: number): React.CSSProperties | undefined =>
     isReducedMotion
       ? undefined
@@ -231,13 +336,14 @@ export function InitialLoader() {
       role="status"
       aria-live="polite"
       aria-label="Loading Proquoment Labs"
-      initial={{ y: 0, opacity: 1 }}
+      style={{ willChange: "transform", contain: "layout style paint" }}
+      initial={{ y: "0%", opacity: 1 }}
       animate={
         isExiting
           ? isReducedMotion
-            ? { y: 0, opacity: 0 }
+            ? { y: "0%", opacity: 0 }
             : { y: "-100%", opacity: 1 }
-          : { y: 0, opacity: 1 }
+          : { y: "0%", opacity: 1 }
       }
       transition={{
         duration: isExiting ? exitSeconds : 0,
@@ -252,7 +358,7 @@ export function InitialLoader() {
         "fixed inset-0 z-[100] h-[100dvh] w-full flex flex-col justify-between",
         "px-5 py-6 sm:px-10 sm:py-9 md:px-14 md:py-12 select-none overflow-hidden",
         "bg-[var(--ctl-paper)] text-[var(--ctl-text)]",
-        "border-b border-[var(--ctl-ink)]/30 shadow-[0_24px_64px_-12px_rgba(12,18,52,0.28)]",
+        "border-b border-[var(--ctl-ink)]/25",
         isExiting ? "pointer-events-none" : "pointer-events-auto"
       )}
     >
@@ -283,10 +389,11 @@ export function InitialLoader() {
 
         <div style={riseDelay(60)} className="pq-monolith-rise shrink-0 text-right">
           <span
+            ref={counterRef}
             data-testid="initial-loader-percent"
             className="block font-serif italic font-normal text-[clamp(3.25rem,12vw,7.75rem)] leading-[0.86] tracking-[-0.04em] text-[var(--ctl-ink)] tabular-nums pr-1"
           >
-            {formatLoaderCounter(progress)}
+            {isExiting ? "100" : initialCounterText}
           </span>
         </div>
       </div>
@@ -298,7 +405,9 @@ export function InitialLoader() {
             <MonolithLockup isGhost />
             <MonolithLockup
               isReducedMotion={isReducedMotion}
-              sweepPercent={sweepPercent}
+              initialRemPct={initialRemPct}
+              sweepMaskRef={sweepMaskRef}
+              sweepInnerRef={sweepInnerRef}
             />
           </div>
         </div>
@@ -309,8 +418,13 @@ export function InitialLoader() {
           aria-hidden="true"
         >
           <div
+            ref={progressFillRef}
             className="h-full w-full bg-[var(--ctl-ink)] origin-left will-change-transform"
-            style={{ transform: `scaleX(${progress.toFixed(4)})` }}
+            style={{
+              transform: isExiting
+                ? "scaleX(1)"
+                : `scaleX(${initialFraction.toFixed(4)})`,
+            }}
           />
         </div>
       </div>

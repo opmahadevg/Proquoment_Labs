@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="c9769ded-2a60-4868-a73c-9ec3080f390c" data-blockingmode="auto" type="text/javascript"></script>
     <script>
       window.__PROQUOMENT_LOAD_START__ = performance.now();
       document.documentElement.setAttribute('data-initial-loading', 'true');
@@ -84,6 +85,9 @@
         --ctl-soft: color-mix(in oklab, var(--ctl-text) 74%, var(--ctl-pb));
         --ctl-line: color-mix(in oklab, var(--ctl-ib) 34%, #1a1b26);
         --ctl-wash: color-mix(in oklab, var(--ctl-ib) 22%, #08090f);
+      }
+      html {
+        scrollbar-gutter: stable;
       }
       body {
         margin: 0;
@@ -202,7 +206,13 @@
       .pq-splash-sweep {
         position: absolute;
         inset: 0;
-        clip-path: inset(0 100% 0 0);
+        overflow: hidden;
+        transform: translate3d(-100%, 0, 0);
+        will-change: transform;
+      }
+      .pq-splash-sweep-inner {
+        transform: translate3d(100%, 0, 0);
+        will-change: transform;
       }
       .pq-splash-logo {
         width: 28px;
@@ -211,7 +221,6 @@
         object-fit: contain;
         flex-shrink: 0;
         display: block;
-        box-shadow: 0 8px 22px -8px rgba(34, 56, 196, 0.42);
       }
       @media (min-width: 640px) {
         .pq-splash-logo { width: 44px; height: 44px; border-radius: 12px; }
@@ -274,6 +283,10 @@
           animation: none !important;
           opacity: 1 !important;
           transform: none !important;
+        }
+        .pq-splash-sweep,
+        .pq-splash-sweep-inner {
+          transform: translate3d(0%, 0, 0) !important;
         }
       }
     </style>
@@ -409,9 +422,11 @@
               <img src="/logo.png" alt="" width="56" height="56" decoding="sync" class="pq-splash-logo" />
               <span class="pq-splash-wordmark">Proquoment <em>Labs</em></span>
             </div>
-            <div class="pq-splash-row pq-splash-sweep">
-              <img src="/logo.png" alt="" width="56" height="56" decoding="sync" fetchpriority="high" class="pq-splash-logo" />
-              <span class="pq-splash-wordmark">Proquoment <em>Labs</em></span>
+            <div class="pq-splash-sweep">
+              <div class="pq-splash-row pq-splash-sweep-inner">
+                <img src="/logo.png" alt="" width="56" height="56" decoding="sync" fetchpriority="high" class="pq-splash-logo" />
+                <span class="pq-splash-wordmark">Proquoment <em>Labs</em></span>
+              </div>
             </div>
           </div>
         </div>
@@ -425,20 +440,24 @@
         var fill = document.querySelector('#initial-splash .pq-splash-fill');
         var pct = document.querySelector('#initial-splash .pq-splash-pct');
         var sweep = document.querySelector('#initial-splash .pq-splash-sweep');
-        if (!fill || !pct || !sweep) return;
+        var sweepInner = document.querySelector('#initial-splash .pq-splash-sweep-inner');
+        if (!fill || !pct || !sweep || !sweepInner) return;
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reduced) {
-          sweep.style.clipPath = 'inset(0 0% 0 0)';
+          sweep.style.transform = 'translate3d(0%, 0, 0)';
+          sweepInner.style.transform = 'translate3d(0%, 0, 0)';
         }
         var start = typeof window.__PROQUOMENT_LOAD_START__ === 'number' ? window.__PROQUOMENT_LOAD_START__ : performance.now();
         function step(now) {
           if (!document.getElementById('initial-splash')) return;
-          var t = Math.min(1, Math.max(0, (now - start) / 1380));
+          var t = Math.min(1, Math.max(0, (now - start) / 2000));
           var eased = 1 - Math.pow(1 - t, 2.2);
           fill.style.transform = 'scaleX(' + eased.toFixed(4) + ')';
           pct.textContent = String(Math.round(eased * 100)).padStart(2, '0');
           if (!reduced) {
-            sweep.style.clipPath = 'inset(0 ' + Math.max(0, (1 - eased) * 100).toFixed(2) + '% 0 0)';
+            var rem = Math.max(0, (1 - eased) * 100).toFixed(3);
+            sweep.style.transform = 'translate3d(-' + rem + '%, 0, 0)';
+            sweepInner.style.transform = 'translate3d(' + rem + '%, 0, 0)';
           }
           if (t < 1) requestAnimationFrame(step);
         }

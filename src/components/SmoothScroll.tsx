@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { useLoading } from "@/context/LoadingContext";
 
 /**
  * Super Smooth Momentum Scroll Provider
@@ -9,16 +10,22 @@ import { useLocation } from "wouter";
  */
 export function SmoothScroll() {
   const [location] = useLocation();
+  const { isLoading } = useLoading();
   const currentY = useRef(0);
   const targetY = useRef(0);
   const isScrolling = useRef(false);
   const rafId = useRef<number | null>(null);
 
-  // Sync scroll target on route navigation
+  // Sync scroll target on route navigation or when initial load unlocks
   useEffect(() => {
     currentY.current = window.scrollY;
     targetY.current = window.scrollY;
-  }, [location]);
+    if (isLoading && rafId.current !== null) {
+      cancelAnimationFrame(rafId.current);
+      rafId.current = null;
+      isScrolling.current = false;
+    }
+  }, [location, isLoading]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -62,6 +69,14 @@ export function SmoothScroll() {
     };
 
     const animate = () => {
+      if (document.documentElement.hasAttribute("data-initial-loading")) {
+        currentY.current = window.scrollY;
+        targetY.current = window.scrollY;
+        isScrolling.current = false;
+        rafId.current = null;
+        return;
+      }
+
       const diff = targetY.current - currentY.current;
       const ease = 0.09;
 
@@ -78,6 +93,9 @@ export function SmoothScroll() {
     };
 
     const handleWheel = (e: WheelEvent) => {
+      // Do not accumulate wheel deltas or spin scroll loops while initial loader locks the viewport
+      if (document.documentElement.hasAttribute("data-initial-loading")) return;
+
       // Don't intercept if modifier keys are pressed (zoom/pan)
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
 
@@ -89,6 +107,11 @@ export function SmoothScroll() {
       const maxScroll = getMaxScroll();
       if (maxScroll <= 0) return;
 
+      if (!isScrolling.current) {
+        currentY.current = window.scrollY;
+        targetY.current = window.scrollY;
+      }
+
       const delta = e.deltaY;
       targetY.current = clamp(0, targetY.current + delta, maxScroll);
 
@@ -99,6 +122,11 @@ export function SmoothScroll() {
     };
 
     const handleNativeScroll = () => {
+      if (document.documentElement.hasAttribute("data-initial-loading")) {
+        currentY.current = window.scrollY;
+        targetY.current = window.scrollY;
+        return;
+      }
       if (!isScrolling.current) {
         currentY.current = window.scrollY;
         targetY.current = window.scrollY;

@@ -209,6 +209,188 @@ export const AUDIENCE_PROFILES: AudienceProfile[] = [
 ];
 
 // ==========================================
+// COBALT TOILE STATIC PROPS (MODULE-LEVEL)
+// ==========================================
+
+const HERO_CONFIG = {
+  title: "Become AI-Ready Today.",
+  subtitle:
+    "We help ambitious startups build AI-powered products and help businesses prepare for an AI-powered future through intelligent software, automation and modern engineering.",
+  action: { label: "Start a Project", href: "/contact" },
+  est: "Est. MMXXVI",
+  edition: "Vol. I · Nº 01",
+};
+
+const CLIENT_PLATFORMS = [
+  "OpenAI",
+  "Anthropic",
+  "LangGraph",
+  "Supabase",
+  "Neon",
+  "Pinecone",
+  "Vercel",
+  "Docker",
+  "Fastify",
+  "Python",
+  "React",
+  "PostgreSQL",
+];
+
+const ABOUT_CONFIG = {
+  kicker: "About the Studio",
+  statement:
+    "We combine product thinking, modern engineering, and applied intelligence to build digital platforms and make businesses AI-ready.",
+  body: "We are an AI-native Product & Engineering Studio. Whether you are an ambitious founder launching a new AI SaaS product or an established business automating operations and integrating AI into existing software, we engineer practical solutions that run reliably in production.",
+  stats: [
+    { value: 100, suffix: "%", label: "IP Ownership to Client" },
+    { value: 99.9, suffix: "%", label: "Production Uptime SLA" },
+    { value: 10, suffix: "x", label: "Operational Velocity" },
+  ],
+  seal: "Proquoment Labs · Est. MMXXVI · ",
+};
+
+const SOLUTIONS_COPY = {
+  kicker: "Core Pillars",
+  title: "Three core pillars, *one standard of engineering*",
+  intro:
+    "Pull a bookmark from the shelf. Each is an engineering discipline we maintain to turn product ideas and operational workflows into production software.",
+};
+
+const SOLUTIONS_LIST = [
+  {
+    kicker: "Pillar 01",
+    title: "AI SaaS & Digital Product Engineering",
+    quote: "Turn product ideas into production-ready digital platforms.",
+    body: "We turn product ideas into production-ready digital platforms. From architecture and engineering to deployment, we help founders move from concept to a working product.",
+    points: [
+      "Website & Web Apps",
+      "SaaS MVP Development",
+      "Custom Dashboards",
+      "AI-Powered Features",
+      "API Development",
+      "Third-party Integrations",
+    ],
+    art: "typewriter" as const,
+    tone: "paper" as const,
+  },
+  {
+    kicker: "Pillar 02",
+    title: "Business Process Automation & Integrations",
+    quote: "Connect systems, automate repetitive operations and engineer intelligent workflows.",
+    body: "We connect systems, automate repetitive operations and engineer intelligent workflows that help businesses operate more efficiently. Event-driven pipelines, document processing, and ERP/CRM sync.",
+    points: [
+      "Document Processing",
+      "Customer Support Agents",
+      "Internal Tooling",
+      "Workflow Integration",
+      "Multi-Agent Systems",
+      "Data Pipeline Automation",
+    ],
+    art: "steamer" as const,
+    tone: "ink" as const,
+  },
+  {
+    kicker: "Pillar 03",
+    title: "Web Applications & Digital Experiences",
+    quote: "Design and engineer modern digital experiences that make complex products easier to use.",
+    body: "We design and engineer modern digital experiences that make complex products and business operations easier to use. Fast, responsive web applications, customer portals, and intuitive dashboards.",
+    points: [
+      "Opportunity Discovery",
+      "AI Roadmap Design",
+      "Workflow Analysis",
+      "AI Infrastructure Build",
+      "Process Automation",
+      "Ongoing AI Partnership",
+    ],
+    art: "monogram" as const,
+    tone: "paper" as const,
+  },
+];
+
+const SERVICES_COPY = {
+  kicker: "The Ledger",
+  title: "A ledger of *what we do*",
+  intro:
+    "Engagements are fixed in scope, transparent in pricing, and led by senior architects from first specification to production deployment.",
+};
+
+const SERVICES_LIST = [
+  {
+    title: "AI SaaS & MVP Engineering",
+    summary: "Production SaaS applications and MVP platforms engineered from concept to launch.",
+    details:
+      "We take your product from napkin sketch to market-ready release in weeks, not months. Complete UI/UX design, frontend engineering, streaming LLM backends, and deployment automation.",
+    deliverables: ["Full-Stack App", "API Suite", "Production CI/CD"],
+    duration: "4 to 8 weeks",
+  },
+  {
+    title: "Business Process Automation & Integrations",
+    summary: "Intelligent workflow automation connecting CRM, ERP, databases, and APIs.",
+    details:
+      "We connect systems, map operational bottlenecks, and deploy automated pipelines that execute complex multi-step workflows with human-in-the-loop verification.",
+    deliverables: ["Workflow Orchestrator", "Integration Webhooks", "Monitoring Suite"],
+    duration: "4 to 8 weeks",
+  },
+  {
+    title: "AI Integration & System Modernization",
+    summary: "Integrating AI capabilities, copilots, and modern infrastructure into existing business software.",
+    details:
+      "A practical engineering partnership: we evaluate technical feasibility, integrate custom AI copilots, connect disparate systems, and modernize digital infrastructure.",
+    deliverables: ["AI Opportunity Audit", "Architecture Blueprint", "System Integrations"],
+    duration: "Ongoing Retainer",
+  },
+  {
+    title: "Web Applications & Digital Experiences",
+    summary: "Responsive web portals, interactive dashboards, and intuitive software interfaces.",
+    details:
+      "Customer portals, administrative control rooms, and interactive dashboards engineered with modern reactive frameworks and accessible design systems.",
+    deliverables: ["Customer Portals", "Admin Workspaces", "Design Systems"],
+    duration: "4 to 8 weeks",
+  },
+];
+
+const TOILE_NOTES = [
+  {
+    title: "Architecture",
+    body: "Modular microservices and event-driven backends designed for sub-second agent tool execution and high concurrency.",
+  },
+  {
+    title: "Governance & Safety",
+    body: "Deterministic guardrails, prompt injection sanitization, PII redaction, and strict data sovereignty compliance.",
+  },
+  {
+    title: "Observability & Evals",
+    body: "Real-time trace logs, latency budgets, token cost accounting, and automated synthetic evaluation pipelines.",
+  },
+  {
+    title: "Resilient Infrastructure",
+    body: "Fault-tolerant agent loops, self-healing queues, vector stores, and automated failover guarantees.",
+  },
+];
+
+const PRESS_COPY = {
+  kicker: "Insights",
+  title: "Latest Press",
+  intro: "Real-world engineering case studies, architecture blueprints, and quantifiable business outcomes.",
+};
+
+const PRESS_ITEMS = BLOG_POSTS.map((p) => ({
+  title: p.title,
+  source: p.source,
+  date: p.publishedDate,
+  category: p.category,
+  href: `/blog/${p.slug}`,
+}));
+
+const CONTACT_BAND = {
+  title: "Ready to build your *AI-native future*?",
+  body:
+    "Let's build something extraordinary. Tell us about the challenge. A partner replies within two working days.",
+  action: { label: "Start a Project", href: "/contact" },
+  secondary: { label: "Book a Call", href: "https://calendly.com/proquoment" },
+};
+
+// ==========================================
 // HOMEPAGE COMPONENT
 // ==========================================
 
@@ -216,6 +398,25 @@ export function HomePage() {
   const [activeAudienceIndex, setActiveAudienceIndex] = useState<number>(0);
   const activeAudience = AUDIENCE_PROFILES[activeAudienceIndex];
   useLoading();
+
+  const handleSubscribe = React.useCallback(async (email: string) => {
+    try {
+      await supabase.from("labs_enquiries").insert([
+        {
+          full_name: "Newsletter Subscriber",
+          email: email.trim(),
+          service_type: "Newsletter Subscription",
+          description: "Subscribed to Proquoment Labs newsletter from homepage footer.",
+          source_url:
+            typeof window !== "undefined"
+              ? window.location.href
+              : "https://labs.proquoment.in/",
+        },
+      ]);
+    } catch (err) {
+      console.warn("Newsletter subscription non-blocking err:", err);
+    }
+  }, []);
 
   return (
     <div className="relative min-h-screen text-[var(--ctl-text)] bg-[var(--ctl-paper)] overflow-hidden">
@@ -230,192 +431,19 @@ export function HomePage() {
         palette="cobalt"
         paletteSwitcher={true}
         intro={false}
-        hero={{
-          title: "Become AI-Ready Today.",
-          subtitle:
-            "We help ambitious startups build AI-powered products and help businesses prepare for an AI-powered future through intelligent software, automation and modern engineering.",
-          action: { label: "Start a Project", href: "/contact" },
-          est: "Est. MMXXVI",
-          edition: "Vol. I · Nº 01",
-        }}
-        clients={[
-          "OpenAI",
-          "Anthropic",
-          "LangGraph",
-          "Supabase",
-          "Neon",
-          "Pinecone",
-          "Vercel",
-          "Docker",
-          "Fastify",
-          "Python",
-          "React",
-          "PostgreSQL",
-        ]}
+        hero={HERO_CONFIG}
+        clients={CLIENT_PLATFORMS}
         clientsLabel="TOOLS & PLATFORMS WE WORK WITH"
-        about={{
-          kicker: "About the Studio",
-          statement:
-            "We combine product thinking, modern engineering, and applied intelligence to build digital platforms and make businesses AI-ready.",
-          body: "We are an AI-native Product & Engineering Studio. Whether you are an ambitious founder launching a new AI SaaS product or an established business automating operations and integrating AI into existing software, we engineer practical solutions that run reliably in production.",
-          stats: [
-            { value: 100, suffix: "%", label: "IP Ownership to Client" },
-            { value: 99.9, suffix: "%", label: "Production Uptime SLA" },
-            { value: 10, suffix: "x", label: "Operational Velocity" },
-          ],
-          seal: "Proquoment Labs · Est. MMXXVI · ",
-        }}
-        solutionsCopy={{
-          kicker: "Core Pillars",
-          title: "Three core pillars, *one standard of engineering*",
-          intro:
-            "Pull a bookmark from the shelf. Each is an engineering discipline we maintain to turn product ideas and operational workflows into production software.",
-        }}
-        solutions={[
-          {
-            kicker: "Pillar 01",
-            title: "AI SaaS & Digital Product Engineering",
-            quote: "Turn product ideas into production-ready digital platforms.",
-            body: "We turn product ideas into production-ready digital platforms. From architecture and engineering to deployment, we help founders move from concept to a working product.",
-            points: [
-              "Website & Web Apps",
-              "SaaS MVP Development",
-              "Custom Dashboards",
-              "AI-Powered Features",
-              "API Development",
-              "Third-party Integrations",
-            ],
-            art: "typewriter",
-            tone: "paper",
-          },
-          {
-            kicker: "Pillar 02",
-            title: "Business Process Automation & Integrations",
-            quote: "Connect systems, automate repetitive operations and engineer intelligent workflows.",
-            body: "We connect systems, automate repetitive operations and engineer intelligent workflows that help businesses operate more efficiently. Event-driven pipelines, document processing, and ERP/CRM sync.",
-            points: [
-              "Document Processing",
-              "Customer Support Agents",
-              "Internal Tooling",
-              "Workflow Integration",
-              "Multi-Agent Systems",
-              "Data Pipeline Automation",
-            ],
-            art: "steamer",
-            tone: "ink",
-          },
-          {
-            kicker: "Pillar 03",
-            title: "Web Applications & Digital Experiences",
-            quote: "Design and engineer modern digital experiences that make complex products easier to use.",
-            body: "We design and engineer modern digital experiences that make complex products and business operations easier to use. Fast, responsive web applications, customer portals, and intuitive dashboards.",
-            points: [
-              "Opportunity Discovery",
-              "AI Roadmap Design",
-              "Workflow Analysis",
-              "AI Infrastructure Build",
-              "Process Automation",
-              "Ongoing AI Partnership",
-            ],
-            art: "monogram",
-            tone: "paper",
-          },
-        ]}
-        servicesCopy={{
-          kicker: "The Ledger",
-          title: "A ledger of *what we do*",
-          intro:
-            "Engagements are fixed in scope, transparent in pricing, and led by senior architects from first specification to production deployment.",
-        }}
-        services={[
-          {
-            title: "AI SaaS & MVP Engineering",
-            summary: "Production SaaS applications and MVP platforms engineered from concept to launch.",
-            details:
-              "We take your product from napkin sketch to market-ready release in weeks, not months. Complete UI/UX design, frontend engineering, streaming LLM backends, and deployment automation.",
-            deliverables: ["Full-Stack App", "API Suite", "Production CI/CD"],
-            duration: "4 to 8 weeks",
-          },
-          {
-            title: "Business Process Automation & Integrations",
-            summary: "Intelligent workflow automation connecting CRM, ERP, databases, and APIs.",
-            details:
-              "We connect systems, map operational bottlenecks, and deploy automated pipelines that execute complex multi-step workflows with human-in-the-loop verification.",
-            deliverables: ["Workflow Orchestrator", "Integration Webhooks", "Monitoring Suite"],
-            duration: "4 to 8 weeks",
-          },
-          {
-            title: "AI Integration & System Modernization",
-            summary: "Integrating AI capabilities, copilots, and modern infrastructure into existing business software.",
-            details:
-              "A practical engineering partnership: we evaluate technical feasibility, integrate custom AI copilots, connect disparate systems, and modernize digital infrastructure.",
-            deliverables: ["AI Opportunity Audit", "Architecture Blueprint", "System Integrations"],
-            duration: "Ongoing Retainer",
-          },
-          {
-            title: "Web Applications & Digital Experiences",
-            summary: "Responsive web portals, interactive dashboards, and intuitive software interfaces.",
-            details:
-              "Customer portals, administrative control rooms, and interactive dashboards engineered with modern reactive frameworks and accessible design systems.",
-            deliverables: ["Customer Portals", "Admin Workspaces", "Design Systems"],
-            duration: "4 to 8 weeks",
-          },
-        ]}
-        notes={[
-          {
-            title: "Architecture",
-            body: "Modular microservices and event-driven backends designed for sub-second agent tool execution and high concurrency.",
-          },
-          {
-            title: "Governance & Safety",
-            body: "Deterministic guardrails, prompt injection sanitization, PII redaction, and strict data sovereignty compliance.",
-          },
-          {
-            title: "Observability & Evals",
-            body: "Real-time trace logs, latency budgets, token cost accounting, and automated synthetic evaluation pipelines.",
-          },
-          {
-            title: "Resilient Infrastructure",
-            body: "Fault-tolerant agent loops, self-healing queues, vector stores, and automated failover guarantees.",
-          },
-        ]}
-        pressCopy={{
-          kicker: "Insights",
-          title: "Latest Press",
-          intro: "Real-world engineering case studies, architecture blueprints, and quantifiable business outcomes.",
-        }}
-        press={BLOG_POSTS.map((p) => ({
-          title: p.title,
-          source: p.source,
-          date: p.publishedDate,
-          category: p.category,
-          href: `/blog/${p.slug}`,
-        }))}
-        contactBand={{
-          title: "Ready to build your *AI-native future*?",
-          body:
-            "Let's build something extraordinary. Tell us about the challenge. A partner replies within two working days.",
-          action: { label: "Start a Project", href: "/contact" },
-          secondary: { label: "Book a Call", href: "https://calendly.com/proquoment" },
-        }}
-        onSubscribe={async (email: string) => {
-          try {
-            await supabase.from("labs_enquiries").insert([
-              {
-                full_name: "Newsletter Subscriber",
-                email: email.trim(),
-                service_type: "Newsletter Subscription",
-                description: "Subscribed to Proquoment Labs newsletter from homepage footer.",
-                source_url:
-                  typeof window !== "undefined"
-                    ? window.location.href
-                    : "https://labs.proquoment.in/",
-              },
-            ]);
-          } catch (err) {
-            console.warn("Newsletter subscription non-blocking err:", err);
-          }
-        }}
+        about={ABOUT_CONFIG}
+        solutionsCopy={SOLUTIONS_COPY}
+        solutions={SOLUTIONS_LIST}
+        servicesCopy={SERVICES_COPY}
+        services={SERVICES_LIST}
+        notes={TOILE_NOTES}
+        pressCopy={PRESS_COPY}
+        press={PRESS_ITEMS}
+        contactBand={CONTACT_BAND}
+        onSubscribe={handleSubscribe}
       />
     </div>
   );
