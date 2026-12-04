@@ -2,6 +2,7 @@ import * as React from "react";
 import { useState } from "react";
 import { Link } from "wouter";
 import { CobaltToileLanding } from "@/components/ui/cobalt-toile-landing";
+import { useLoading } from "@/context/LoadingContext";
 import { supabase } from "@/lib/supabase";
 import { BLOG_POSTS } from "@/data/blogs";
 import { PlateHeader, PlateKicker, EtchedCard, CopperplateButton, WaxSealBadge, HatchDivider } from "@/components/ui/copperplate-primitives";
@@ -214,6 +215,7 @@ export const AUDIENCE_PROFILES: AudienceProfile[] = [
 export function HomePage() {
   const [activeAudienceIndex, setActiveAudienceIndex] = useState<number>(0);
   const activeAudience = AUDIENCE_PROFILES[activeAudienceIndex];
+  useLoading();
 
   return (
     <div className="relative min-h-screen text-[var(--ctl-text)] bg-[var(--ctl-paper)] overflow-hidden">
@@ -227,6 +229,7 @@ export function HomePage() {
         monogram="P"
         palette="cobalt"
         paletteSwitcher={true}
+        intro={false}
         hero={{
           title: "Become AI-Ready Today.",
           subtitle:

@@ -7,8 +7,9 @@ import ScrollToTop from "@/components/ScrollToTop";
 import SmoothScroll from "@/components/SmoothScroll";
 import Layout from "@/components/Layout";
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
+import { LoadingProvider } from "@/context/LoadingContext";
+import InitialLoader from "@/components/InitialLoader";
 import { prefetchRoute } from "@/lib/prefetch";
-import { PageFallbackSkeleton } from "@/components/ui/copperplate-skeletons";
 import { verifyPhase2Exports } from "@/phase2-verify";
 import { verifyPhase3Exports } from "@/phase3-verify";
 import { verifyPhase4Exports } from "@/phase4-verify";
@@ -45,9 +46,8 @@ export function PageFallback() {
     <div
       role="status"
       aria-live="polite"
-      className="w-full min-h-[60vh] transition-opacity duration-300"
+      className="w-full min-h-[70vh] bg-[var(--ctl-paper)] transition-colors duration-300"
     >
-      <PageFallbackSkeleton />
       <span className="sr-only">Loading content, please wait...</span>
     </div>
   );
@@ -273,10 +273,13 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={baseUrl}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
+        <LoadingProvider>
+          <InitialLoader />
+          <WouterRouter base={baseUrl}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </LoadingProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

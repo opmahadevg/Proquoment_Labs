@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
+      window.__PROQUOMENT_LOAD_START__ = performance.now();
+      document.documentElement.setAttribute('data-initial-loading', 'true');
       (function() {
         try {
           var saved = localStorage.getItem('proquoment-theme');
@@ -54,10 +56,227 @@
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#000EEF" />
 
-    <!-- Fonts -->
+    <!-- Fonts & Critical Asset Preload -->
+    <link rel="preload" as="image" href="/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" /></noscript>
+
+    <!-- Pre-Paint Initial Loading Screen Tokens & Shell (Swiss Kinetic Monolith) -->
+    <style id="proquoment-splash-style">
+      :root {
+        --ctl-pb: #f7f4ec;
+        --ctl-ib: #2238c4;
+        --ctl-paper: var(--ctl-pb);
+        --ctl-ink: var(--ctl-ib);
+        --ctl-text: color-mix(in oklab, var(--ctl-ib) 42%, #0b0b14);
+        --ctl-soft: color-mix(in oklab, var(--ctl-text) 74%, var(--ctl-pb));
+        --ctl-line: color-mix(in oklab, var(--ctl-ib) 24%, var(--ctl-pb));
+        --ctl-wash: color-mix(in oklab, var(--ctl-ib) 6%, var(--ctl-pb));
+        --ctl-serif: "Iowan Old Style", "Baskerville", "Libre Baskerville", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+        --ctl-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      }
+      .dark, [data-theme="dark"] {
+        --ctl-paper: color-mix(in oklab, var(--ctl-ib) 14%, #07080e);
+        --ctl-ink: color-mix(in oklab, var(--ctl-ib) 38%, var(--ctl-pb));
+        --ctl-text: color-mix(in oklab, var(--ctl-pb) 90%, var(--ctl-ib));
+        --ctl-soft: color-mix(in oklab, var(--ctl-text) 74%, var(--ctl-pb));
+        --ctl-line: color-mix(in oklab, var(--ctl-ib) 34%, #1a1b26);
+        --ctl-wash: color-mix(in oklab, var(--ctl-ib) 22%, #08090f);
+      }
+      body {
+        margin: 0;
+        background-color: var(--ctl-paper);
+        color: var(--ctl-text);
+      }
+      html[data-initial-loading="true"],
+      html[data-initial-loading="true"] body {
+        overflow: hidden !important;
+      }
+      .pq-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99;
+        height: 100dvh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px 20px;
+        background-color: var(--ctl-paper);
+        color: var(--ctl-text);
+        font-family: var(--ctl-sans);
+        user-select: none;
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+      @media (min-width: 640px) {
+        .pq-splash { padding: 36px 40px; }
+      }
+      @media (min-width: 768px) {
+        .pq-splash { padding: 48px 56px; }
+      }
+      .pq-splash-wash {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle at 82% 16%, var(--ctl-wash), transparent 60%);
+      }
+      .pq-splash-top {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+      }
+      .pq-splash-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-top: 2px;
+        text-align: left;
+      }
+      .pq-splash-brand-tag {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ctl-soft);
+      }
+      .pq-splash-est-tag {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: color-mix(in oklab, var(--ctl-ink) 85%, transparent);
+      }
+      @media (min-width: 640px) {
+        .pq-splash-brand-tag { font-size: 11px; }
+        .pq-splash-est-tag { font-size: 10px; }
+      }
+      .pq-splash-pct {
+        display: block;
+        font-family: var(--ctl-serif);
+        font-style: italic;
+        font-weight: 400;
+        font-size: clamp(3.25rem, 12vw, 7.75rem);
+        line-height: 0.86;
+        letter-spacing: -0.04em;
+        color: var(--ctl-ink);
+        font-variant-numeric: tabular-nums;
+        padding-right: 4px;
+      }
+      .pq-splash-bottom {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      @media (min-width: 640px) {
+        .pq-splash-bottom { gap: 20px; }
+      }
+      .pq-splash-lockup-wrap {
+        position: relative;
+        width: fit-content;
+        max-width: 100%;
+      }
+      .pq-splash-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+        padding: 12px 0;
+      }
+      @media (min-width: 640px) {
+        .pq-splash-row { gap: 16px; }
+      }
+      @media (min-width: 768px) {
+        .pq-splash-row { gap: 20px; }
+      }
+      .pq-splash-ghost { opacity: 0.18; }
+      .pq-splash-sweep {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 100% 0 0);
+      }
+      .pq-splash-logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        object-fit: contain;
+        flex-shrink: 0;
+        display: block;
+        box-shadow: 0 8px 22px -8px rgba(34, 56, 196, 0.42);
+      }
+      @media (min-width: 640px) {
+        .pq-splash-logo { width: 44px; height: 44px; border-radius: 12px; }
+      }
+      @media (min-width: 768px) {
+        .pq-splash-logo { width: 56px; height: 56px; border-radius: 14px; }
+      }
+      .pq-splash-wordmark {
+        font-family: var(--ctl-serif);
+        font-weight: 400;
+        letter-spacing: -0.03em;
+        line-height: 1.08;
+        font-size: clamp(1.5rem, 6.2vw, 5.25rem);
+        padding-right: 6px;
+        color: var(--ctl-text);
+      }
+      .pq-splash-wordmark em {
+        font-style: italic;
+        font-weight: 400;
+        color: var(--ctl-ink);
+      }
+      .pq-splash-track {
+        width: 100%;
+        height: 1px;
+        background: color-mix(in oklab, var(--ctl-line) 65%, transparent);
+        overflow: hidden;
+        position: relative;
+      }
+      .pq-splash-fill {
+        height: 100%;
+        width: 100%;
+        background: var(--ctl-ink);
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+      @keyframes pq-monolith-rise {
+        0% { opacity: 0; transform: translate3d(0, 28px, 0); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0); }
+      }
+      @keyframes pq-monolith-mask-rise {
+        0% { opacity: 0.01; transform: translate3d(0, 105%, 0); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0); }
+      }
+      .pq-splash-rise {
+        animation: pq-monolith-rise 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .pq-splash-rise-delay {
+        animation: pq-monolith-rise 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+      }
+      .pq-splash-mask-clip {
+        overflow: hidden;
+      }
+      .pq-splash-mask-rise {
+        animation: pq-monolith-mask-rise 0.54s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pq-splash-rise,
+        .pq-splash-rise-delay,
+        .pq-splash-mask-rise {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
+    </style>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -172,6 +391,60 @@
     </script>
   </head>
   <body>
+    <div id="initial-splash" class="pq-splash" aria-hidden="true">
+      <div class="pq-splash-wash"></div>
+      <div class="pq-splash-top">
+        <div class="pq-splash-meta pq-splash-rise">
+          <span class="pq-splash-brand-tag">Proquoment Labs</span>
+          <span class="pq-splash-est-tag">Est. MMXXVI</span>
+        </div>
+        <div class="pq-splash-rise-delay">
+          <span class="pq-splash-pct">00</span>
+        </div>
+      </div>
+      <div class="pq-splash-bottom">
+        <div class="pq-splash-lockup-wrap pq-splash-mask-clip">
+          <div class="pq-splash-mask-rise" style="position:relative;">
+            <div class="pq-splash-row pq-splash-ghost">
+              <img src="/logo.png" alt="" width="56" height="56" decoding="sync" class="pq-splash-logo" />
+              <span class="pq-splash-wordmark">Proquoment <em>Labs</em></span>
+            </div>
+            <div class="pq-splash-row pq-splash-sweep">
+              <img src="/logo.png" alt="" width="56" height="56" decoding="sync" fetchpriority="high" class="pq-splash-logo" />
+              <span class="pq-splash-wordmark">Proquoment <em>Labs</em></span>
+            </div>
+          </div>
+        </div>
+        <div class="pq-splash-track pq-splash-rise-delay">
+          <div class="pq-splash-fill"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function() {
+        var fill = document.querySelector('#initial-splash .pq-splash-fill');
+        var pct = document.querySelector('#initial-splash .pq-splash-pct');
+        var sweep = document.querySelector('#initial-splash .pq-splash-sweep');
+        if (!fill || !pct || !sweep) return;
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          sweep.style.clipPath = 'inset(0 0% 0 0)';
+        }
+        var start = typeof window.__PROQUOMENT_LOAD_START__ === 'number' ? window.__PROQUOMENT_LOAD_START__ : performance.now();
+        function step(now) {
+          if (!document.getElementById('initial-splash')) return;
+          var t = Math.min(1, Math.max(0, (now - start) / 1380));
+          var eased = 1 - Math.pow(1 - t, 2.2);
+          fill.style.transform = 'scaleX(' + eased.toFixed(4) + ')';
+          pct.textContent = String(Math.round(eased * 100)).padStart(2, '0');
+          if (!reduced) {
+            sweep.style.clipPath = 'inset(0 ' + Math.max(0, (1 - eased) * 100).toFixed(2) + '% 0 0)';
+          }
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

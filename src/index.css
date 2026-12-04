@@ -269,3 +269,51 @@ body {
   animation: ctl-shimmer 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   pointer-events: none;
 }
+
+/* Initial 2.0s loading screen scroll lock (immune to async Navbar mount resets) */
+html[data-initial-loading="true"],
+html[data-initial-loading="true"] body {
+  overflow: hidden !important;
+}
+
+/* Swiss Kinetic Monolith upward masked entrance keyframes */
+@keyframes pq-monolith-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pq-monolith-mask-rise {
+  0% {
+    opacity: 0.01;
+    transform: translate3d(0, 105%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pq-monolith-rise {
+  animation: pq-monolith-rise 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.pq-monolith-mask-rise {
+  animation: pq-monolith-mask-rise 0.54s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pq-monolith-rise,
+  .pq-monolith-mask-rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -57,9 +57,10 @@ describe("Smooth Transitions & Skeleton Loading Invariants", () => {
     assert.ok(layout.includes("<PageTransition key={location}>"));
   });
 
-  test("App.tsx integrates PageFallbackSkeleton within Suspense boundaries", () => {
-    assert.ok(app.includes("import { PageFallbackSkeleton } from \"@/components/ui/copperplate-skeletons\""));
-    assert.ok(app.includes("<PageFallbackSkeleton />"));
+  test("App.tsx uses clean paper PageFallback inside Suspense boundaries without skeleton boxes", () => {
+    assert.strictEqual(app.includes("PageFallbackSkeleton"), false, "Skeleton loading must be removed from App.tsx");
+    assert.ok(app.includes("export function PageFallback()"));
+    assert.ok(app.includes("bg-[var(--ctl-paper)]"));
   });
 
   test("ScrollToTop handles smooth scroll behavior on route transitions", () => {
