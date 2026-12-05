@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
@@ -6,11 +6,31 @@ import path from "path";
 const port = Number(process.env.PORT ?? 5174);
 const basePath = process.env.BASE_PATH ?? "/";
 
+/** Preserve data-cookieconsent="ignore" on built Vite module entry scripts so Cookiebot auto-blocking does not halt React boot. */
+function cookiebotIgnoreEntryPlugin(): Plugin {
+  return {
+    name: "cookiebot-ignore-entry",
+    transformIndexHtml: {
+      order: "post",
+      handler(html) {
+        return html.replace(
+          /<script type="module"([^>]*\bsrc="[^"]+"[^>]*)><\/script>/g,
+          (tag, attrs: string) =>
+            attrs.includes("data-cookieconsent=")
+              ? tag
+              : `<script type="module" data-cookieconsent="ignore"${attrs}></script>`,
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: basePath,
   plugins: [
     react(),
     tailwindcss(),
+    cookiebotIgnoreEntryPlugin(),
   ],
   resolve: {
     alias: {
