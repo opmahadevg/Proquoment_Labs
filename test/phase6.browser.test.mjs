@@ -218,8 +218,8 @@ describe("Phase 6 - Headless Browser E2E Suite for Dedicated Route Pages", () =>
     assert.ok(title.includes("Terms of Service"));
 
     const content = await page.content();
-    assert.ok(content.includes("100% Client Codebase Ownership"));
-    assert.ok(content.includes("Bangalore, Karnataka, India"));
+    assert.ok(content.includes("Intellectual Property Ownership"));
+    assert.ok(content.includes("Gurgaon, Haryana, India"));
     assert.ok(content.includes("contact@proquoment.in"));
 
     assert.equal(errors.length, 0, `Runtime errors on /terms-of-service: ${errors.join(", ")}`);

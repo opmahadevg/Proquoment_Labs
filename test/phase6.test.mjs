@@ -159,11 +159,13 @@ describe("Phase 6 - Tasks 25 to 31 Dedicated Route Pages & App Router Integratio
       assert.ok(freshPrivacy.includes("export default PrivacyPolicyPage"));
     });
 
-    test("contains all 10 required privacy sections with plain-English summaries", () => {
+    test("contains all 13 required privacy sections and updated date", () => {
       const freshPrivacy = fs.readFileSync(privacyPageFile, "utf8");
-      assert.ok(freshPrivacy.includes("PRIVACY_SECTIONS"));
-      assert.ok(freshPrivacy.includes("1. Information We Collect"));
-      assert.ok(freshPrivacy.includes("10. Contact Information"));
+      assert.ok(freshPrivacy.includes("7 December 2026"));
+      assert.ok(freshPrivacy.includes("Information We Collect"));
+      assert.ok(freshPrivacy.includes("Artificial Intelligence and Client Information"));
+      assert.ok(freshPrivacy.includes("Your Privacy Rights"));
+      assert.ok(freshPrivacy.includes("Contact Us"));
     });
 
     test("mentions third-party sub-processors Supabase, PostHog, Vercel", () => {
@@ -173,8 +175,9 @@ describe("Phase 6 - Tasks 25 to 31 Dedicated Route Pages & App Router Integratio
       assert.ok(freshPrivacy.includes("Vercel"));
     });
 
-    test("specifies legal contact email contact@proquoment.in and Gurgaon jurisdiction", () => {
+    test("specifies legal contact email contact@proquoment.in and Gurgaon office", () => {
       const freshPrivacy = fs.readFileSync(privacyPageFile, "utf8");
+      assert.ok(freshPrivacy.includes("Digital Personal Data Protection Act, 2023"));
       assert.ok(freshPrivacy.includes("contact@proquoment.in"));
       assert.ok(freshPrivacy.includes("Gurgaon, Haryana, India"));
     });
@@ -190,23 +193,26 @@ describe("Phase 6 - Tasks 25 to 31 Dedicated Route Pages & App Router Integratio
       assert.ok(freshTerms.includes("export default TermsOfServicePage"));
     });
 
-    test("contains all 10 required terms sections with summaries", () => {
+    test("contains all 20 required terms sections and updated date", () => {
       const freshTerms = fs.readFileSync(termsPageFile, "utf8");
-      assert.ok(freshTerms.includes("TERMS_SECTIONS"));
-      assert.ok(freshTerms.includes("1. Scope of Services & Engagements"));
-      assert.ok(freshTerms.includes("10. Entire Agreement & Governing Law"));
+      assert.ok(freshTerms.includes("7 December 2026"));
+      assert.ok(freshTerms.includes("Our Services"));
+      assert.ok(freshTerms.includes("Project Engagements"));
+      assert.ok(freshTerms.includes("Artificial Intelligence Services"));
+      assert.ok(freshTerms.includes("Contact Information"));
     });
 
-    test("stipulates 100% client IP assignment upon payment", () => {
-      const freshTerms = fs.readFileSync(termsPageFile, "utf8");
-      assert.ok(freshTerms.includes("Client Intellectual Property"));
-      assert.ok(freshTerms.includes("100% of custom software") || freshTerms.includes("100% client ownership"));
+    test("stipulates client IP assignment of bespoke deliverables upon full payment", () => {
+      const freshTerms = fs.readFileSync(termsPageFile, "utf8").replace(/\s+/g, " ");
+      assert.ok(freshTerms.includes("Intellectual Property Ownership"));
+      assert.ok(freshTerms.includes("assign its assignable intellectual property rights"));
     });
 
-    test("specifies Indian governing law and Gurgaon jurisdiction", () => {
+    test("specifies Indian governing law and Gurugram/Gurgaon office", () => {
       const freshTerms = fs.readFileSync(termsPageFile, "utf8");
       assert.ok(freshTerms.includes("laws of India"));
       assert.ok(freshTerms.includes("Gurgaon, Haryana, India"));
+      assert.ok(freshTerms.includes("Gurugram, Haryana, India"));
     });
   });
 
